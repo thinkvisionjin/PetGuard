@@ -1,9 +1,12 @@
 <template>
-  <router-view />
+  <ConfigProvider :locale="zhCN">
+    <router-view />
+  </ConfigProvider>
 </template>
 
 <script setup lang="ts">
-// Root component
+import { ConfigProvider } from 'ant-design-vue';
+import zhCN from 'ant-design-vue/es/locale/zh_CN';
 </script>
 
 <style>
@@ -13,7 +16,13 @@
   box-sizing: border-box;
 }
 
+html,
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+#app {
+  height: 100%;
 }
 </style>
