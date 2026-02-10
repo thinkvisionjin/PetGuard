@@ -80,6 +80,9 @@ def run_migrations_online() -> None:
     asyncio.run(run_async_migrations())
 
 
+# Import all models so they are registered with Base.metadata
+from app.models import *  # noqa: F401, E402
+
 if context.is_offline_mode():
     run_migrations_offline()
 else:
