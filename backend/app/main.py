@@ -17,13 +17,14 @@ app.add_middleware(
 )
 
 # Import and include routers
-from app.api.v1 import auth, pets, owners, appointments, medical_records
+from app.api.v1 import auth, pets, owners, appointments, medical_records, ai
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 app.include_router(pets.router, prefix="/api/v1/pets", tags=["pets"])
 app.include_router(owners.router, prefix="/api/v1/owners", tags=["owners"])
 app.include_router(appointments.router, prefix="/api/v1/appointments", tags=["appointments"])
 app.include_router(medical_records.router, prefix="/api/v1/medical-records", tags=["medical-records"])
+app.include_router(ai.router, prefix="/api/v1/ai", tags=["ai"])
 
 
 @app.get("/")
