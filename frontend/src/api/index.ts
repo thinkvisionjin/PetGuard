@@ -1,6 +1,5 @@
 import type { AxiosResponse, AxiosRequestConfig } from 'axios';
 import axios from 'axios';
-import { useUserStore } from '@/store/modules/user';
 import { message } from 'ant-design-vue';
 import { LOGIN_PATH } from '@/settings/siteSetting';
 import router from '@/router';
@@ -14,12 +13,21 @@ const service = axios.create({
   },
 });
 
+// 是否使用 Mock 数据
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true' || !import.meta.env.VITE_API_BASE_URL;
+
+// Mock 数据导入
+const mockHandlers = import.meta.glob('./mock/**/*.ts', { eager: true });
+
 // 请求拦截器
 service.interceptors.request.use(
   (config) => {
-    const userStore = useUserStore();
-    const token = userStore.getToken;
+    // 如果使用 Mock，跳过
+    if (USE_MOCK) {
+      return config;
+    }
     
+    const token = localStorage.getItem('access_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -31,9 +39,57 @@ service.interceptors.request.use(
   }
 );
 
+// Mock 请求处理
+async function handleMockRequest(config: AxiosRequestConfig): Promise<any> {
+  const { url, method, params, data } = config;
+  
+  // 导入所有 mock 处理函数
+  const handlers = mockHandlers as Record<string, any>;
+  const mockList = handlers['./index.ts']?.default || [];
+  
+  // 查找匹配的 handler
+  const handler = mockList.find((h: any) => {
+    const urlMatch = typeof h.url === 'string' 
+      ? h.url === url 
+      : h.url.test(url as string);
+    const methodMatch = h.method === method?.toLowerCase();
+    return urlMatch && methodMatch;
+  });
+  
+  if (handler) {
+    // 模拟延迟
+    await new Promise((resolve) => setTimeout(resolve, handler.timeout || 200));
+    
+    // 处理响应
+    if (handler.response) {
+      const mockConfig = {
+        url,
+        method,
+        query: params,
+        body: data,
+        params: params,
+      };
+      
+      return handler.response(mockConfig);
+    }
+  }
+  
+  throw new Error('Mock data not found');
+}
+
 // 响应拦截器
 service.interceptors.response.use(
-  (response: AxiosResponse) => {
+  async (response) => {
+    // Mock 模式处理
+    if (USE_MOCK) {
+      try {
+        return await handleMockRequest(response.config);
+      } catch (error: any) {
+        message.error(error.message || '请求失败');
+        return Promise.reject(error);
+      }
+    }
+    
     const { data } = response;
     
     // 如果返回的是二进制数据，直接返回
@@ -50,13 +106,18 @@ service.interceptors.response.use(
     return data.data;
   },
   (error) => {
+    if (USE_MOCK) {
+      message.error(error.message || '请求失败');
+      return Promise.reject(error);
+    }
+    
     const { response } = error;
     
     if (response) {
       switch (response.status) {
         case 401:
-          // Token过期，跳转到登录页
           message.error('登录已过期，请重新登录');
+          localStorage.removeItem('access_token');
           router.push(LOGIN_PATH);
           break;
         case 403:
