@@ -36,3 +36,17 @@ class DrugInteractionRequest(BaseModel):
 class DrugInteractionResponse(BaseModel):
     has_conflict: bool
     conflicts: List[dict]
+
+class AIProviderDetail(BaseModel):
+    name: str
+    model: str
+    configured: bool
+
+class AIProviderInfo(BaseModel):
+    current_provider: str
+    available_providers: List[AIProviderDetail]
+    all_providers: List[str]
+
+class AIProviderSwitchRequest(BaseModel):
+    provider: str  # openai, deepseek, kimi, minimax
+    temporary: bool = False  # True=仅本次请求, False=持久化切换

@@ -1,25 +1,34 @@
-from fastapi import APIRouter, Depends
-from app.services.ai_service import ai_service
+from fastapi import APIRouter, Depends, Query
+from typing import Optional
+from app.services.ai_service import AIService, ai_service
 from app.schemas.ai import (
     PreDiagnosisRequest, 
     PreDiagnosisResponse,
     SoapGenerationRequest,
     SoapGenerationResponse,
     DrugInteractionRequest,
-    DrugInteractionResponse
+    DrugInteractionResponse,
+    AIProviderInfo,
+    AIProviderSwitchRequest
 )
 
 router = APIRouter()
 
+
 @router.post("/pre-diagnosis", response_model=PreDiagnosisResponse)
-async def ai_pre_diagnosis(request: PreDiagnosisRequest):
+async def ai_pre_diagnosis(
+    request: PreDiagnosisRequest,
+    provider: Optional[str] = Query(None, description="AI提供商 (openai/deepseek/kimi/minimax)")
+):
     """
-    AI pre-diagnosis endpoint.
+    AI预问诊接口
     
-    Takes pet information and symptoms, returns possible conditions,
-    recommended department, and follow-up questions.
+    接收宠物信息和症状描述，返回可能的疾病、推荐科室和后续问题
+    支持通过provider参数切换AI模型
     """
-    result = await ai_service.pre_diagnosis(
+    service = AIService(provider) if provider else ai_service
+    
+    result = await service.pre_diagnosis(
         species=request.species,
         breed=request.breed,
         age=request.age,
@@ -35,14 +44,20 @@ async def ai_pre_diagnosis(request: PreDiagnosisRequest):
         notes=result.get("notes", "")
     )
 
+
 @router.post("/generate-soap", response_model=SoapGenerationResponse)
-async def generate_soap_from_voice(request: SoapGenerationRequest):
+async def generate_soap_from_voice(
+    request: SoapGenerationRequest,
+    provider: Optional[str] = Query(None, description="AI提供商 (openai/deepseek/kimi/minimax)")
+):
     """
-    Generate SOAP format medical record from voice transcript.
+    从语音生成SOAP格式病历
     
-    Converts doctor's voice notes into structured SOAP format.
+    将医生的口述内容转换为结构化的SOAP病历格式
+    支持通过provider参数切换AI模型
     """
-    result = await ai_service.generate_soap_note(request.voice_text)
+    service = AIService(provider) if provider else ai_service
+    result = await service.generate_soap_note(request.voice_text)
     
     return SoapGenerationResponse(
         subjective=result.get("subjective", ""),
@@ -51,25 +66,52 @@ async def generate_soap_from_voice(request: SoapGenerationRequest):
         plan=result.get("plan", "")
     )
 
+
 @router.post("/check-drug-interaction", response_model=DrugInteractionResponse)
-async def check_drug_interaction(request: DrugInteractionRequest):
+async def check_drug_interaction(
+    request: DrugInteractionRequest,
+    provider: Optional[str] = Query(None, description="AI提供商 (openai/deepseek/kimi/minimax)")
+):
     """
-    Check for drug interactions in a prescription.
+    检查药物相互作用
     
-    Analyzes drug combinations for potential conflicts.
+    分析处方中的药物组合是否存在配伍禁忌
+    支持通过provider参数切换AI模型
     """
-    result = await ai_service.check_drug_interaction(request.drugs)
+    service = AIService(provider) if provider else ai_service
+    result = await service.check_drug_interaction(request.drugs)
     
     return DrugInteractionResponse(
         has_conflict=result.get("has_conflict", False),
         conflicts=result.get("conflicts", [])
     )
 
+
+@router.get("/providers", response_model=AIProviderInfo)
+async def list_ai_providers():
+    """
+    获取AI提供商信息
+    
+    返回当前配置的提供商和所有可用的提供商列表
+    """
+    return AIService.get_provider_info()
+
+
 @router.get("/health")
 async def ai_health_check():
-    """Check AI service health"""
-    from app.core.config import settings
+    """检查AI服务健康状态"""
+    info = AIService.get_provider_info()
+    available = info["available_providers"]
+    current = info["current_provider"]
+    
+    current_configured = any(
+        p["name"] == current for p in available
+    )
+    
     return {
-        "status": "available" if settings.OPENAI_API_KEY else "not_configured",
-        "model": settings.LLM_MODEL if settings.OPENAI_API_KEY else None
+        "status": "available" if available else "not_configured",
+        "current_provider": current,
+        "configured_providers": [p["name"] for p in available],
+        "all_supported_providers": info["all_providers"],
+        "current_provider_configured": current_configured
     }

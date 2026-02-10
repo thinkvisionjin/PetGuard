@@ -15,9 +15,29 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "your-secret-key-change-in-production"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day
     
-    # AI Service
+    # AI Service Configuration
+    AI_PROVIDER: str = "openai"  # openai, deepseek, kimi, minimax
+    
+    # OpenAI
     OPENAI_API_KEY: str = ""
-    LLM_MODEL: str = "gpt-3.5-turbo"
+    OPENAI_MODEL: str = "gpt-3.5-turbo"
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    
+    # DeepSeek
+    DEEPSEEK_API_KEY: str = ""
+    DEEPSEEK_MODEL: str = "deepseek-chat"
+    DEEPSEEK_BASE_URL: str = "https://api.deepseek.com/v1"
+    
+    # Kimi (Moonshot)
+    KIMI_API_KEY: str = ""
+    KIMI_MODEL: str = "moonshot-v1-8k"
+    KIMI_BASE_URL: str = "https://api.moonshot.cn/v1"
+    
+    # MiniMax
+    MINIMAX_API_KEY: str = ""
+    MINIMAX_GROUP_ID: str = ""
+    MINIMAX_MODEL: str = "abab6.5s-chat"
+    MINIMAX_BASE_URL: str = "https://api.minimax.chat/v1"
     
     class Config:
         env_file = ".env"
