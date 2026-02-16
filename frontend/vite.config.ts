@@ -48,7 +48,8 @@ export default defineConfig(({ command, mode }) => {
       }),
       viteMockServe({
         mockPath: 'mock',
-        enable: !isBuild && env.VITE_USE_MOCK === 'true',
+        enable: !isBuild,
+        logger: true,
       }),
       isBuild &&
         visualizer({

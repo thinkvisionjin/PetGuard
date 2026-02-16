@@ -9,7 +9,7 @@
   >
     <!-- Logo -->
     <div class="logo">
-      <img src="/logo.png" alt="logo" class="logo-img" v-if="!collapsed" />
+      <img src="/logo.svg" alt="logo" class="logo-img" v-if="!collapsed" />
       <span v-else class="logo-text">P</span>
       <h1 v-if="!collapsed" class="title">PetGuard AI</h1>
     </div>

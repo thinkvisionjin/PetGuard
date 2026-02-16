@@ -2,14 +2,10 @@ import { post, get } from '@/api';
 
 // 登录
 export function loginApi(params: LoginParams) {
-  const formData = new FormData();
-  formData.append('username', params.email);
-  formData.append('password', params.password);
-  
-  return post<LoginResult>('/auth/login', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
+  // 使用 JSON 格式，更可靠
+  return post<LoginResult>('/auth/login', {
+    email: params.email,
+    password: params.password,
   });
 }
 

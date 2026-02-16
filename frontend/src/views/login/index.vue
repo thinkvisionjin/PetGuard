@@ -3,7 +3,7 @@
     <div class="login-container">
       <div class="login-box">
         <div class="login-header">
-          <img src="/logo.png" alt="logo" class="logo" />
+          <img src="/logo.svg" alt="logo" class="logo" />
           <h1 class="title">PetGuard AI</h1>
           <p class="subtitle">智能宠物医院管理系统</p>
         </div>

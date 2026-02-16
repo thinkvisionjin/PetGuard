@@ -17,7 +17,7 @@
             <component :is="Component" :key="route.path" />
           </keep-alive>
         </router-view>
-      </a-layout-layout-content>
+      </a-layout-content>
       
       <!-- 页脚 -->
       <a-layout-footer class="footer">
