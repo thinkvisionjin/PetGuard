@@ -75,6 +75,15 @@ export const routes: RouteRecordRaw[] = [
               keepAlive: true,
             },
           },
+          {
+            path: '/owner/detail/:id',
+            name: 'OwnerDetail',
+            component: () => import('@/views/owner/detail/index.vue'),
+            meta: {
+              title: '主人详情',
+              hidden: true,
+            },
+          },
         ],
       },
       {
