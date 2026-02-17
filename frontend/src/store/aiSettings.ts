@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
 import type { AISettings, AIProvider, PromptTemplate } from '@/types/ai';
 import {
   getAISettings,
@@ -8,155 +7,152 @@ import {
   saveAPIKey,
 } from '@/api/aiSettings';
 
-export const useAISettingsStore = defineStore('aiSettings', () => {
-  // State
-  const settings = ref<AISettings | null>(null);
-  const loading = ref(false);
-  const saving = ref(false);
+interface AISettingsState {
+  settings: AISettings | null;
+  loading: boolean;
+  saving: boolean;
+}
 
-  // Getters (computed)
-  const currentProvider = computed<AIProvider | undefined>(() => {
-    if (!settings.value) return undefined;
-    return settings.value.providers.find(
-      (p) => p.id === settings.value?.currentProvider
-    );
-  });
+export const useAISettingsStore = defineStore({
+  id: 'aiSettings',
+  state: (): AISettingsState => ({
+    settings: null,
+    loading: false,
+    saving: false,
+  }),
+  getters: {
+    currentProvider(): AIProvider | undefined {
+      if (!this.settings) return undefined;
+      return this.settings.providers.find(
+        (p) => p.id === this.settings?.currentProvider
+      );
+    },
+    configuredProviders(): AIProvider[] {
+      if (!this.settings) return [];
+      return this.settings.providers.filter((p) => p.configured);
+    },
+    availableModels(): string[] {
+      return this.currentProvider?.models || [];
+    },
+    promptTemplates(): PromptTemplate[] {
+      return this.settings?.templates || [];
+    },
+    totalUsage(): number {
+      if (!this.settings?.usageStats) return 0;
+      return this.settings.usageStats.reduce(
+        (sum, stat) => sum + (stat.totalCalls || 0),
+        0
+      );
+    },
+    totalCost(): number {
+      if (!this.settings?.usageStats) return 0;
+      return this.settings.usageStats.reduce(
+        (sum, stat) => sum + (stat.cost || 0),
+        0
+      );
+    },
+  },
+  actions: {
+    setLoading(value: boolean) {
+      this.loading = value;
+    },
+    setSaving(value: boolean) {
+      this.saving = value;
+    },
+    setSettings(data: AISettings | null) {
+      this.settings = data;
+    },
 
-  const configuredProviders = computed<AIProvider[]>(() => {
-    if (!settings.value) return [];
-    return settings.value.providers.filter((p) => p.configured);
-  });
+    async fetchSettings(): Promise<void> {
+      this.setLoading(true);
+      try {
+        const data = await getAISettings();
+        this.setSettings(data);
+      } catch (error) {
+        console.error('Failed to fetch AI settings:', error);
+        throw error;
+      } finally {
+        this.setLoading(false);
+      }
+    },
 
-  const availableModels = computed<string[]>(() => {
-    return currentProvider.value?.models || [];
-  });
-
-  const promptTemplates = computed<PromptTemplate[]>(() => {
-    return settings.value?.templates || [];
-  });
-
-  const totalUsage = computed<number>(() => {
-    if (!settings.value?.usageStats) return 0;
-    return settings.value.usageStats.reduce(
-      (sum, stat) => sum + (stat.totalCalls || 0),
-      0
-    );
-  });
-
-  const totalCost = computed<number>(() => {
-    if (!settings.value?.usageStats) return 0;
-    return settings.value.usageStats.reduce((sum, stat) => sum + (stat.cost || 0), 0);
-  });
-
-  // Actions
-  async function fetchSettings(): Promise<void> {
-    loading.value = true;
-    try {
-      const data = await getAISettings();
-      settings.value = data;
-    } catch (error) {
-      console.error('Failed to fetch AI settings:', error);
-      throw error;
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  async function updateProvider(
-    providerId: string,
-    config: Partial<AIProvider>
-  ): Promise<void> {
-    saving.value = true;
-    try {
-      const updatedProvider = await updateAIProvider(providerId, config);
-      if (settings.value) {
-        const index = settings.value.providers.findIndex((p) => p.id === providerId);
-        if (index !== -1) {
-          settings.value.providers[index] = {
-            ...settings.value.providers[index],
-            ...updatedProvider,
-          };
+    async updateProvider(
+      providerId: string,
+      config: Partial<AIProvider>
+    ): Promise<void> {
+      this.setSaving(true);
+      try {
+        const updatedProvider = await updateAIProvider(providerId, config);
+        if (this.settings) {
+          const index = this.settings.providers.findIndex((p) => p.id === providerId);
+          if (index !== -1) {
+            this.settings.providers[index] = {
+              ...this.settings.providers[index],
+              ...updatedProvider,
+            };
+          }
         }
+      } catch (error) {
+        console.error('Failed to update provider:', error);
+        throw error;
+      } finally {
+        this.setSaving(false);
       }
-    } catch (error) {
-      console.error('Failed to update provider:', error);
-      throw error;
-    } finally {
-      saving.value = false;
-    }
-  }
+    },
 
-  async function setActiveProvider(providerId: string, model: string): Promise<void> {
-    saving.value = true;
-    try {
-      await updateAIProvider(providerId, { currentModel: model });
-      if (settings.value) {
-        settings.value.currentProvider = providerId;
-        settings.value.currentModel = model;
-      }
-    } catch (error) {
-      console.error('Failed to set active provider:', error);
-      throw error;
-    } finally {
-      saving.value = false;
-    }
-  }
-
-  async function saveProviderAPIKey(providerId: string, apiKey: string): Promise<void> {
-    saving.value = true;
-    try {
-      await saveAPIKey(providerId, apiKey);
-      if (settings.value) {
-        const provider = settings.value.providers.find((p) => p.id === providerId);
-        if (provider) {
-          provider.configured = true;
+    async setActiveProvider(providerId: string, model: string): Promise<void> {
+      this.setSaving(true);
+      try {
+        await updateAIProvider(providerId, { currentModel: model });
+        if (this.settings) {
+          this.settings.currentProvider = providerId;
+          this.settings.currentModel = model;
         }
+      } catch (error) {
+        console.error('Failed to set active provider:', error);
+        throw error;
+      } finally {
+        this.setSaving(false);
       }
-    } catch (error) {
-      console.error('Failed to save API key:', error);
-      throw error;
-    } finally {
-      saving.value = false;
-    }
-  }
+    },
 
-  async function updateTemplate(template: PromptTemplate): Promise<void> {
-    saving.value = true;
-    try {
-      const updatedTemplate = await updatePromptTemplate(template);
-      if (settings.value) {
-        const index = settings.value.templates.findIndex((t) => t.id === template.id);
-        if (index !== -1) {
-          settings.value.templates[index] = updatedTemplate;
-        } else {
-          settings.value.templates.push(updatedTemplate);
+    async saveProviderAPIKey(providerId: string, apiKey: string): Promise<void> {
+      this.setSaving(true);
+      try {
+        await saveAPIKey(providerId, apiKey);
+        if (this.settings) {
+          const provider = this.settings.providers.find((p) => p.id === providerId);
+          if (provider) {
+            provider.configured = true;
+          }
         }
+      } catch (error) {
+        console.error('Failed to save API key:', error);
+        throw error;
+      } finally {
+        this.setSaving(false);
       }
-    } catch (error) {
-      console.error('Failed to update template:', error);
-      throw error;
-    } finally {
-      saving.value = false;
-    }
-  }
+    },
 
-  return {
-    // State
-    settings,
-    loading,
-    saving,
-    // Getters
-    currentProvider,
-    configuredProviders,
-    availableModels,
-    promptTemplates,
-    totalUsage,
-    totalCost,
-    // Actions
-    fetchSettings,
-    updateProvider,
-    setActiveProvider,
-    saveProviderAPIKey,
-    updateTemplate,
-  };
+    async updateTemplate(template: PromptTemplate): Promise<void> {
+      this.setSaving(true);
+      try {
+        const updatedTemplate = await updatePromptTemplate(template);
+        if (this.settings) {
+          const index = this.settings.templates.findIndex((t) => t.id === template.id);
+          if (index !== -1) {
+            this.settings.templates[index] = updatedTemplate;
+          } else {
+            this.settings.templates.push(updatedTemplate);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to update template:', error);
+        throw error;
+      } finally {
+        this.setSaving(false);
+      }
+    },
+  },
+  persist: true,
 });
