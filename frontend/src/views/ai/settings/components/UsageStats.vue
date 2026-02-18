@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import {
   ApiOutlined,
   DollarOutlined,
@@ -90,7 +90,11 @@ const chartRef = ref<HTMLDivElement>();
 let chart: echarts.ECharts | null = null;
 
 const usageData = computed(() => {
-  return store.settings?.usageStats || [];
+  try {
+    return store.settings?.usageStats || [];
+  } catch (e) {
+    return [];
+  }
 });
 
 const totalCalls = computed(() => {
@@ -102,7 +106,11 @@ const totalCost = computed(() => {
 });
 
 const activeProviders = computed(() => {
-  return store.configuredProviders.length;
+  try {
+    return store.configuredProviders?.length || 0;
+  } catch (e) {
+    return 0;
+  }
 });
 
 const columns = [
@@ -223,11 +231,22 @@ function updateChart() {
 
 onMounted(() => {
   initChart();
+  window.addEventListener('resize', handleResize);
 });
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+  chart?.dispose();
+  chart = null;
+});
+
+function handleResize() {
+  chart?.resize();
+}
 
 watch(usageData, () => {
   updateChart();
-}, { deep: true });
+});
 </script>
 
 <style scoped lang="less">
