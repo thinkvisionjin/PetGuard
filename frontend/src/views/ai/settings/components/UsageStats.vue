@@ -38,6 +38,7 @@
             <template #prefix>
               <CloudOutlined />
             </template>
+            <template #suffix>个</template>
           </a-statistic>
         </a-card>
       </a-col>
@@ -188,7 +189,7 @@ function initChart() {
       },
       {
         name: '费用',
-        type: 'line',
+        type: 'bar',
         data: costs,
         smooth: true,
         yAxisIndex: 1,
