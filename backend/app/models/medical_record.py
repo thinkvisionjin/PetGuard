@@ -1,40 +1,26 @@
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey, DateTime, Text, String, JSON, ARRAY
-from app.db.base import Base
-from typing import Optional, List
-from datetime import datetime
+from sqlalchemy import Column, String, ForeignKey, Text, JSON
+from sqlalchemy.orm import relationship
+from app.models.base import BaseModel
 
-class MedicalRecord(Base):
+class MedicalRecord(BaseModel):
     __tablename__ = "medical_records"
     
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    pet_id: Mapped[int] = mapped_column(ForeignKey("pets.id"))
-    doctor_id: Mapped[int] = mapped_column(ForeignKey("doctors.id"))
-    appointment_id: Mapped[Optional[int]] = mapped_column(
-        ForeignKey("appointments.id"),
-        nullable=True
-    )
-    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    pet_id = Column(Integer, ForeignKey("pets.id"), nullable=False)
+    appointment_id = Column(Integer, ForeignKey("appointments.id"), nullable=True)
+    doctor_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     
-    # 原始数据
-    symptoms_raw: Mapped[Optional[str]] = mapped_column(Text)
-    voice_transcript: Mapped[Optional[str]] = mapped_column(Text)  # 语音转文字
+    subjective = Column(Text, nullable=True)
+    objective = Column(Text, nullable=True)
+    assessment = Column(Text, nullable=True)
+    plan = Column(Text, nullable=True)
     
-    # AI生成内容
-    ai_summary: Mapped[Optional[str]] = mapped_column(Text)
-    ai_image_analysis: Mapped[Optional[dict]] = mapped_column(JSON)
+    diagnosis = Column(String(200), nullable=True)
+    treatment = Column(Text, nullable=True)
+    prescriptions = Column(JSON, default=list)
     
-    # 确诊信息
-    diagnosis: Mapped[Optional[str]] = mapped_column(Text)
-    treatment_plan: Mapped[Optional[str]] = mapped_column(Text)
-    prescriptions: Mapped[Optional[dict]] = mapped_column(JSON)
+    ai_summary = Column(Text, nullable=True)
+    ai_confidence = Column(Float, nullable=True)
     
-    # 影像资料
-    image_urls: Mapped[Optional[List[str]]] = mapped_column(ARRAY(String))
-    
-    # 审计
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    
-    # 关系
-    pet: Mapped["Pet"] = relationship(back_populates="medical_records")
-    creator: Mapped["User"] = relationship(foreign_keys=[created_by])
+    pet = relationship("Pet", back_populates="medical_records")
+    doctor = relationship("User")
+    appointment = relationship("Appointment")

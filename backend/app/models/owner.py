@@ -1,22 +1,16 @@
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, JSON, Date
-from app.db.base import Base
-from typing import Optional, List
-from datetime import date
+from sqlalchemy import Column, String, Integer, Float
+from sqlalchemy.orm import relationship
+from app.models.base import BaseModel
 
-class Owner(Base):
+class Owner(BaseModel):
     __tablename__ = "owners"
     
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    name: Mapped[str] = mapped_column(String(100))
-    phone: Mapped[str] = mapped_column(String(20), index=True)
-    email: Mapped[Optional[str]] = mapped_column(String(255))
-    address: Mapped[Optional[str]] = mapped_column(String(255))
-    id_card_encrypted: Mapped[Optional[str]] = mapped_column(String(255))  # 加密存储
-    credit_level: Mapped[int] = mapped_column(default=5)  # 1-10信用等级
+    name = Column(String(100), nullable=False)
+    phone = Column(String(20), nullable=False)
+    email = Column(String(100), nullable=True)
+    address = Column(Text, nullable=True)
+    credit_level = Column(Integer, default=5)
+    total_visits = Column(Integer, default=0)
+    total_spent = Column(Float, default=0.0)
     
-    # AI分析字段
-    risk_profile: Mapped[Optional[dict]] = mapped_column(JSON, default=dict)
-    last_visit: Mapped[Optional[date]] = mapped_column(Date)
-    
-    pets: Mapped[List["Pet"]] = relationship(back_populates="owner")
+    pets = relationship("Pet", back_populates="owner", cascade="all, delete-orphan")
