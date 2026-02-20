@@ -39,6 +39,7 @@ async def login(
     return {
         "access_token": access_token,
         "token_type": "bearer",
+        "message": "登录成功",
         "user": {
             "id": user.id,
             "email": user.email,

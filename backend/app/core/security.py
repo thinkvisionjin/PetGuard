@@ -25,3 +25,10 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
         algorithm="HS256"
     )
     return encoded_jwt
+
+def verify_token(token: str) -> Optional[dict]:
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+        return payload
+    except JWTError:
+        return None
