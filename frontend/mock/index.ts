@@ -365,4 +365,194 @@ export default [
       };
     },
   },
+
+  // GET /api/ai/settings - 获取完整AI设置
+  {
+    url: '/api/ai/settings',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: {
+          currentProvider: 'deepseek',
+          currentModel: 'deepseek-chat',
+          providers: [
+            {
+              id: 'deepseek',
+              name: 'deepseek',
+              displayName: 'DeepSeek',
+              description: '深度求索AI，支持长文本推理',
+              icon: 'robot',
+              models: ['deepseek-chat', 'deepseek-coder'],
+              configured: true,
+              apiKey: 'sk-****',
+            },
+            {
+              id: 'openai',
+              name: 'openai',
+              displayName: 'OpenAI',
+              description: 'OpenAI GPT模型，功能强大',
+              icon: 'openai',
+              models: ['gpt-4', 'gpt-3.5-turbo'],
+              configured: true,
+              apiKey: 'sk-****',
+            },
+            {
+              id: 'kimi',
+              name: 'kimi',
+              displayName: 'Kimi',
+              description: '月之暗面AI助手',
+              icon: 'moon',
+              models: ['kimi-chat', 'kimi-long'],
+              configured: false,
+              apiKey: '',
+            },
+            {
+              id: 'minimax',
+              name: 'minimax',
+              displayName: 'MiniMax',
+              description: 'MiniMax大模型',
+              icon: 'zap',
+              models: ['abab5.5-chat', 'abab6-chat'],
+              configured: false,
+              apiKey: '',
+            },
+          ],
+          templates: [
+            {
+              id: 'pre_diagnosis',
+              name: '预问诊分析',
+              description: '用于AI预问诊分析的提示词模板',
+              content: '你是一位专业的宠物医生助理。请根据以下信息进行预问诊分析：\n\n症状：{{symptoms}}\n宠物信息：{{petInfo}}\n病史：{{history}}\n\n请分析可能的原因并给出建议。',
+              variables: ['symptoms', 'petInfo', 'history'],
+              category: 'pre_diagnosis',
+              isDefault: true,
+            },
+            {
+              id: 'soap_generation',
+              name: 'SOAP病历生成',
+              description: '用于生成SOAP病历的提示词模板',
+              content: '请根据以下诊疗记录生成SOAP格式病历：\n\n问诊记录：{{record}}\n\n请按照Subjective、Objective、Assessment、Plan格式输出。',
+              variables: ['record'],
+              category: 'soap',
+              isDefault: true,
+            },
+            {
+              id: 'report_analysis',
+              name: '化验报告分析',
+              description: '用于分析宠物化验报告的提示词模板',
+              content: '请分析以下化验报告：\n\n报告数据：{{reportData}}\n\n请指出异常指标并给出可能的解释。',
+              variables: ['reportData'],
+              category: 'analysis',
+              isDefault: false,
+            },
+          ],
+          usageStats: Array.from({ length: 30 }, (_, i) => {
+            const date = new Date();
+            date.setDate(date.getDate() - (29 - i));
+            return {
+              date: date.toISOString().split('T')[0],
+              totalCalls: Math.floor(Math.random() * 100) + 10,
+              totalTokens: Math.floor(Math.random() * 50000) + 1000,
+              cost: parseFloat((Math.random() * 5).toFixed(2)),
+            };
+          }),
+        },
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+
+  // PUT /api/ai/settings/providers/:id - 更新提供商配置
+  {
+    url: '/api/ai/settings/providers/:id',
+    method: 'put',
+    timeout: 300,
+    response: ({ params, body }) => {
+      return {
+        code: 200,
+        data: {
+          id: params.id,
+          ...body,
+          updatedAt: new Date().toISOString(),
+        },
+        message: '提供商配置更新成功',
+        success: true,
+      };
+    },
+  },
+
+  // POST /api/ai/settings/providers/:id/apikey - 保存API密钥
+  {
+    url: '/api/ai/settings/providers/:id/apikey',
+    method: 'post',
+    timeout: 300,
+    response: ({ params, body }) => {
+      return {
+        code: 200,
+        data: {
+          id: params.id,
+          apiKey: body.apiKey ? 'sk-****' : '',
+          configured: !!body.apiKey,
+        },
+        message: 'API密钥保存成功',
+        success: true,
+      };
+    },
+  },
+
+  // PUT /api/ai/settings/templates/:id - 更新模板
+  {
+    url: '/api/ai/settings/templates/:id',
+    method: 'put',
+    timeout: 300,
+    response: ({ params, body }) => {
+      return {
+        code: 200,
+        data: {
+          id: params.id,
+          ...body,
+          updatedAt: new Date().toISOString(),
+        },
+        message: '模板更新成功',
+        success: true,
+      };
+    },
+  },
+
+  // GET /api/ai/settings/usage - 获取使用统计
+  {
+    url: '/api/ai/settings/usage',
+    method: 'get',
+    timeout: 300,
+    response: ({ query }) => {
+      const days = parseInt(query?.days) || 30;
+      const usageStats = Array.from({ length: days }, (_, i) => {
+        const date = new Date();
+        date.setDate(date.getDate() - (days - 1 - i));
+        return {
+          date: date.toISOString().split('T')[0],
+          totalCalls: Math.floor(Math.random() * 100) + 10,
+          totalTokens: Math.floor(Math.random() * 50000) + 1000,
+          cost: parseFloat((Math.random() * 5).toFixed(2)),
+        };
+      });
+
+      return {
+        code: 200,
+        data: {
+          usageStats,
+          summary: {
+            totalCalls: usageStats.reduce((sum, s) => sum + s.totalCalls, 0),
+            totalTokens: usageStats.reduce((sum, s) => sum + s.totalTokens, 0),
+            totalCost: parseFloat(usageStats.reduce((sum, s) => sum + s.cost, 0).toFixed(2)),
+          },
+        },
+        message: 'success',
+        success: true,
+      };
+    },
+  },
 ] as MockMethod[];
