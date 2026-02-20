@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.config import settings
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -13,16 +15,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="PetGuard AI API",
+    title=settings.PROJECT_NAME,
     description="AI-powered pet hospital management system",
-    version="1.0.0",
-    lifespan=lifespan
+    version=settings.VERSION,
+    lifespan=lifespan,
 )
 
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify actual origins
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

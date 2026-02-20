@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     MINIMAX_MODEL: str = "abab6.5s-chat"
     MINIMAX_BASE_URL: str = "https://api.minimax.chat/v1"
     
+    # CORS
+    CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:5173"]
+    
     class Config:
         env_file = ".env"
         case_sensitive = True
