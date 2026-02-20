@@ -145,6 +145,35 @@ export const routes: RouteRecordRaw[] = [
         ],
       },
       {
+        path: '/inventory',
+        name: 'Inventory',
+        redirect: '/inventory/medicine',
+        meta: {
+          title: '库存管理',
+          icon: 'MedicineBoxOutlined',
+        },
+        children: [
+          {
+            path: '/inventory/medicine',
+            name: 'InventoryMedicine',
+            component: () => import('@/views/inventory/medicine/index.vue'),
+            meta: {
+              title: '药品库存',
+              keepAlive: true,
+            },
+          },
+          {
+            path: '/inventory/alerts',
+            name: 'InventoryAlerts',
+            component: () => import('@/views/inventory/alerts/index.vue'),
+            meta: {
+              title: '库存告警',
+              keepAlive: true,
+            },
+          },
+        ],
+      },
+      {
         path: '/ai',
         name: 'AI',
         redirect: '/ai/pre-diagnosis',
@@ -283,6 +312,24 @@ export const menus: Menu[] = [
         path: '/medical/create',
         name: 'MedicalCreate',
         title: '新建病历',
+      },
+    ],
+  },
+  {
+    path: '/inventory',
+    name: 'Inventory',
+    title: '库存管理',
+    icon: 'MedicineBoxOutlined',
+    children: [
+      {
+        path: '/inventory/medicine',
+        name: 'InventoryMedicine',
+        title: '药品库存',
+      },
+      {
+        path: '/inventory/alerts',
+        name: 'InventoryAlerts',
+        title: '库存告警',
       },
     ],
   },
