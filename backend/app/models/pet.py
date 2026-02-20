@@ -29,3 +29,4 @@ class Pet(BaseModel):
 
     # 关系
     owner: Mapped["Owner"] = relationship(back_populates="pets")
+    medical_records: Mapped[List["MedicalRecord"]] = relationship(back_populates="pet")

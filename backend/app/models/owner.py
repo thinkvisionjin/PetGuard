@@ -20,3 +20,4 @@ class Owner(BaseModel):
     last_visit: Mapped[Optional[date]] = mapped_column(Date)
 
     pets: Mapped[List["Pet"]] = relationship(back_populates="owner")
+    appointments: Mapped[List["Appointment"]] = relationship(back_populates="owner")
