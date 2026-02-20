@@ -17,3 +17,15 @@ class AppointmentStatus(str, Enum):
     COMPLETED = "completed"
     CANCELLED = "cancelled"
     NO_SHOW = "no_show"
+
+
+class Species(str, Enum):
+    DOG = "dog"
+    CAT = "cat"
+    OTHER = "other"
+
+
+class Gender(str, Enum):
+    MALE = "male"
+    FEMALE = "female"
+    UNKNOWN = "unknown"
