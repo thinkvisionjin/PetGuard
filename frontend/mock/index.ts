@@ -365,4 +365,170 @@ export default [
       };
     },
   },
+
+  // AI设置 - 获取配置
+  {
+    url: '/api/ai/settings',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: {
+          currentProvider: 'deepseek',
+          currentModel: 'deepseek-chat',
+          providers: [
+            {
+              id: 'deepseek',
+              name: 'deepseek',
+              displayName: 'DeepSeek',
+              description: '深度求索AI，支持长文本推理',
+              icon: 'robot',
+              models: ['deepseek-chat', 'deepseek-coder'],
+              configured: true,
+              apiKey: 'sk-****',
+            },
+            {
+              id: 'openai',
+              name: 'openai',
+              displayName: 'OpenAI',
+              description: 'OpenAI GPT模型',
+              icon: 'openai',
+              models: ['gpt-3.5-turbo', 'gpt-4'],
+              configured: true,
+              apiKey: 'sk-****',
+            },
+            {
+              id: 'kimi',
+              name: 'kimi',
+              displayName: 'Kimi',
+              description: '月之暗面AI',
+              icon: 'moon',
+              models: ['kimi-chat', 'kimi-long'],
+              configured: false,
+            },
+            {
+              id: 'minimax',
+              name: 'minimax',
+              displayName: 'MiniMax',
+              description: 'MiniMax大模型',
+              icon: 'minimax',
+              models: ['abab5-chat', 'abab6-chat'],
+              configured: false,
+            },
+          ],
+          templates: [
+            {
+              id: 'pre_diagnosis',
+              name: '预问诊分析',
+              description: '用于AI预问诊分析的提示词模板',
+              content: '你是一个专业的宠物医生助手。请根据以下症状描述进行分析：\\n\\n症状：{{symptoms}}\\n宠物信息：{{petInfo}}\\n\\n请给出：1.可能的疾病列表 2.建议检查项目 3.紧急程度评估',
+              variables: ['symptoms', 'petInfo', 'history'],
+              category: 'pre_diagnosis',
+              isDefault: true,
+            },
+            {
+              id: 'soap_summary',
+              name: 'SOAP病历总结',
+              description: '用于生成SOAP格式病历的模板',
+              content: '请根据以下诊疗记录生成SOAP格式病历：\\n\\n{{medicalRecord}}',
+              variables: ['medicalRecord', 'petInfo'],
+              category: 'soap',
+              isDefault: true,
+            },
+          ],
+          usageStats: Array.from({ length: 30 }, (_, i) => {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            return {
+              date: date.toISOString().split('T')[0],
+              totalCalls: 50 + Math.floor(Math.random() * 100),
+              totalTokens: 5000 + Math.floor(Math.random() * 10000),
+              cost: 0.5 + Math.random() * 2,
+              providerBreakdown: [
+                { provider: 'deepseek', calls: 30, tokens: 3000, cost: 0.3 },
+                { provider: 'openai', calls: 20, tokens: 2000, cost: 0.2 },
+              ],
+            };
+          }).reverse(),
+        },
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+
+  // AI设置 - 更新提供商配置
+  {
+    url: '/api/ai/settings/providers/:id',
+    method: 'put',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: null,
+        message: '配置已更新',
+        success: true,
+      };
+    },
+  },
+
+  // AI设置 - 保存API Key
+  {
+    url: '/api/ai/settings/providers/:id/apikey',
+    method: 'post',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: null,
+        message: 'API Key已保存',
+        success: true,
+      };
+    },
+  },
+
+  // AI设置 - 更新模板
+  {
+    url: '/api/ai/settings/templates/:id',
+    method: 'put',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: null,
+        message: '模板已更新',
+        success: true,
+      };
+    },
+  },
+
+  // AI设置 - 获取使用统计
+  {
+    url: '/api/ai/settings/usage',
+    method: 'get',
+    timeout: 300,
+    response: ({ query }) => {
+      const days = parseInt(query?.days) || 30;
+      return {
+        code: 200,
+        data: Array.from({ length: days }, (_, i) => {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          return {
+            date: date.toISOString().split('T')[0],
+            totalCalls: 50 + Math.floor(Math.random() * 100),
+            totalTokens: 5000 + Math.floor(Math.random() * 10000),
+            cost: 0.5 + Math.random() * 2,
+            providerBreakdown: [
+              { provider: 'deepseek', calls: 30, tokens: 3000, cost: 0.3 },
+              { provider: 'openai', calls: 20, tokens: 2000, cost: 0.2 },
+            ],
+          };
+        }).reverse(),
+        message: 'success',
+        success: true,
+      };
+    },
+  },
 ] as MockMethod[];
