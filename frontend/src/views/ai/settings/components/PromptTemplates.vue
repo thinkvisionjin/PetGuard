@@ -130,6 +130,11 @@ const insertVariable = (variable: string) => {
 };
 
 const handleSave = async () => {
+  if (!editingTemplate.content?.trim()) {
+    message.error('模板内容不能为空');
+    return;
+  }
+
   saving.value = true;
   try {
     await aiSettingsStore.updatePromptTemplate(editingTemplate.id, {
@@ -138,6 +143,7 @@ const handleSave = async () => {
     message.success('模板保存成功');
     editModalVisible.value = false;
   } catch (error) {
+    console.error('Failed to save template:', error);
     message.error('模板保存失败');
   } finally {
     saving.value = false;
