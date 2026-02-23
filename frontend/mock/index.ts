@@ -531,4 +531,168 @@ export default [
       };
     },
   },
+  
+  // Dashboard - 统计数据
+  {
+    url: '/api/dashboard/stats',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: {
+          todayAppointments: 12,
+          inHospitalPets: 5,
+          monthlyRevenue: 45230.50,
+          totalPets: 328,
+          todayNewPatients: 3,
+          completedAppointments: 8,
+          pendingAppointments: 4,
+          avgRevenuePerVisit: 280.5,
+        },
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+  
+  // Dashboard - 月度统计
+  {
+    url: '/api/dashboard/monthly',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      const months = ['1月', '2月', '3月', '4月', '5月', '6月'];
+      return {
+        code: 200,
+        data: months.map(month => ({
+          month,
+          appointments: 50 + Math.floor(Math.random() * 50),
+          revenue: 30000 + Math.floor(Math.random() * 20000),
+          newPatients: 5 + Math.floor(Math.random() * 15),
+        })),
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+  
+  // Dashboard - 疾病统计
+  {
+    url: '/api/dashboard/diseases',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: [
+          { disease: '皮肤病', count: 45, percentage: 25 },
+          { disease: '肠胃炎', count: 38, percentage: 21 },
+          { disease: '感冒', count: 25, percentage: 14 },
+          { disease: '寄生虫', count: 20, percentage: 11 },
+          { disease: '耳部感染', count: 18, percentage: 10 },
+          { disease: '其他', count: 34, percentage: 19 },
+        ],
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+  
+  {
+    url: '/api/inventory/medicines',
+    method: 'get',
+    timeout: 400,
+    response: () => {
+      const medicines = [
+        { id: 1, name: '阿莫西林胶囊', genericName: 'Amoxicillin', category: 'antibiotic', categoryLabel: '抗生素', specification: '0.25g*24粒', manufacturer: '华北制药', stock: 50, minStock: 20, unit: '盒', price: 25.5, expiryDate: '2025-12-01', batchNumber: 'LOT202401', location: 'A-01-01', status: 'normal', statusLabel: '正常' },
+        { id: 2, name: '布洛芬缓释胶囊', genericName: 'Ibuprofen', category: 'anti_inflammatory', categoryLabel: '消炎药', specification: '0.3g*12粒', manufacturer: '中美史克', stock: 5, minStock: 10, unit: '盒', price: 18.0, expiryDate: '2025-06-01', batchNumber: 'LOT202402', location: 'A-01-02', status: 'low', statusLabel: '库存不足' },
+        { id: 3, name: '狂犬病疫苗', genericName: 'Rabies Vaccine', category: 'vaccine', categoryLabel: '疫苗', specification: '1支/盒', manufacturer: '辽宁成大', stock: 0, minStock: 5, unit: '盒', price: 280.0, expiryDate: '2024-08-01', batchNumber: 'LOT202301', location: 'B-02-01', status: 'out', statusLabel: '缺货' },
+        { id: 4, name: '驱虫药片', genericName: 'Dewormer', category: 'parasite', categoryLabel: '驱虫药', specification: '6片/盒', manufacturer: '拜耳', stock: 100, minStock: 30, unit: '盒', price: 120.0, expiryDate: '2024-03-01', batchNumber: 'LOT202203', location: 'A-02-01', status: 'expired', statusLabel: '已过期' },
+        { id: 5, name: '钙片', genericName: 'Calcium', category: 'supplement', categoryLabel: '营养补充剂', specification: '100片/瓶', manufacturer: 'Swisse', stock: 30, minStock: 15, unit: '瓶', price: 88.0, expiryDate: '2026-01-01', batchNumber: 'LOT202403', location: 'C-01-01', status: 'normal', statusLabel: '正常' },
+      ];
+      return {
+        code: 200,
+        data: { items: medicines, total: medicines.length },
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+  
+  {
+    url: '/api/inventory/stats',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: {
+          totalMedicines: 156,
+          totalStock: 3250,
+          lowStockCount: 12,
+          expiredCount: 3,
+          outOfStockCount: 5,
+          monthlyConsumption: 450,
+          monthlyPurchase: 520,
+        },
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+  
+  {
+    url: '/api/inventory/alerts',
+    method: 'get',
+    timeout: 300,
+    response: () => {
+      return {
+        code: 200,
+        data: [
+          { id: 1, type: 'low_stock', typeLabel: '库存不足', medicineId: 2, medicineName: '布洛芬缓释胶囊', message: '当前库存5盒，低于最低库存10盒', severity: 'medium', createdAt: new Date().toISOString(), resolved: false },
+          { id: 2, type: 'out_of_stock', typeLabel: '缺货', medicineId: 3, medicineName: '狂犬病疫苗', message: '当前库存为0，需要立即补货', severity: 'high', createdAt: new Date().toISOString(), resolved: false },
+          { id: 3, type: 'expiry', typeLabel: '即将过期', medicineId: 4, medicineName: '驱虫药片', message: '药品已过期，请下架处理', severity: 'high', createdAt: new Date().toISOString(), resolved: false },
+        ],
+        message: 'success',
+        success: true,
+      };
+    },
+  },
+  
+  {
+    url: '/api/inventory/medicines',
+    method: 'post',
+    timeout: 300,
+    response: () => {
+      return { code: 200, data: null, message: '药品已添加', success: true };
+    },
+  },
+  
+  {
+    url: '/api/inventory/medicines/:id',
+    method: 'put',
+    timeout: 300,
+    response: () => {
+      return { code: 200, data: null, message: '药品已更新', success: true };
+    },
+  },
+  
+  {
+    url: '/api/inventory/transactions',
+    method: 'post',
+    timeout: 300,
+    response: () => {
+      return { code: 200, data: null, message: '操作成功', success: true };
+    },
+  },
+  
+  {
+    url: '/api/inventory/alerts/:id/resolve',
+    method: 'post',
+    timeout: 300,
+    response: () => {
+      return { code: 200, data: null, message: '告警已处理', success: true };
+    },
+  },
 ] as MockMethod[];
